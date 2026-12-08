@@ -1,302 +1,281 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:PasteleriaMaui.ViewModels"
              xmlns:models="clr-namespace:PasteleriaMaui.Models"
              x:Class="PasteleriaMaui.Views.PedidoPersonalizadoPage"
-             Title="Arma tu Pastel"
+             x:DataType="viewmodels:PedidoPersonalizadoViewModel"
+             Title="Estudio de Creación"
              BackgroundColor="#F7F4EF">
 
     <ScrollView>
         <VerticalStackLayout Padding="20,15,20,40" Spacing="20">
-            
-            <!-- Encabezado Principal -->
+            <!-- Título y subtítulo -->
             <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
-                <Label Text="Creación de Pedido Artesanal" 
+                <Label Text="🎨 Arma tu Pastel en Vivo" 
                        FontSize="22" 
                        FontAttributes="Bold" 
                        TextColor="#3E2723" 
                        HorizontalOptions="Center"/>
-                <Label Text="Desliza para elegir sabor y cobertura con vista en vivo" 
+                <Label Text="Desliza los ingredientes y mira cómo toma forma tu creación en tiempo real" 
                        FontSize="13" 
                        TextColor="#795548" 
+                       HorizontalTextAlignment="Center" 
                        HorizontalOptions="Center"/>
             </VerticalStackLayout>
 
-            <!-- Barra de Selección Rápida de Sabores (Chips / Píldoras dinámicas) -->
-            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="-20,0,-20,0">
-                <HorizontalStackLayout Spacing="8" Padding="20,0">
-                    <Button Text="🍫 Chocolate" 
-                            BackgroundColor="#FAF8F5" 
-                            TextColor="#5D4037" 
-                            BorderColor="#E0D7CD"
-                            BorderWidth="1"
-                            CornerRadius="18" 
-                            HeightRequest="36" 
-                            FontSize="12" 
-                            FontAttributes="Bold"
-                            Padding="14,0"
-                            Command="{Binding SeleccionarSaborRapidoCommand}"
-                            CommandParameter="Chocolate" />
-
-                    <Button Text="❤️ Red Velvet" 
-                            BackgroundColor="#FAF8F5" 
-                            TextColor="#C62828" 
-                            BorderColor="#E0D7CD"
-                            BorderWidth="1"
-                            CornerRadius="18" 
-                            HeightRequest="36" 
-                            FontSize="12" 
-                            FontAttributes="Bold"
-                            Padding="14,0"
-                            Command="{Binding SeleccionarSaborRapidoCommand}"
-                            CommandParameter="Red Velvet" />
-
-                    <Button Text="🍓 Vainilla" 
-                            BackgroundColor="#FAF8F5" 
-                            TextColor="#8D6E63" 
-                            BorderColor="#E0D7CD"
-                            BorderWidth="1"
-                            CornerRadius="18" 
-                            HeightRequest="36" 
-                            FontSize="12" 
-                            FontAttributes="Bold"
-                            Padding="14,0"
-                            Command="{Binding SeleccionarSaborRapidoCommand}"
-                            CommandParameter="Vainilla" />
-
-                    <Button Text="🥕 Zanahoria" 
-                            BackgroundColor="#FAF8F5" 
-                            TextColor="#E65100" 
-                            BorderColor="#E0D7CD"
-                            BorderWidth="1"
-                            CornerRadius="18" 
-                            HeightRequest="36" 
-                            FontSize="12" 
-                            FontAttributes="Bold"
-                            Padding="14,0"
-                            Command="{Binding SeleccionarSaborRapidoCommand}"
-                            CommandParameter="Zanahoria" />
-
-                    <Button Text="🍋 Limón" 
-                            BackgroundColor="#FAF8F5" 
-                            TextColor="#F57F17" 
-                            BorderColor="#E0D7CD"
-                            BorderWidth="1"
-                            CornerRadius="18" 
-                            HeightRequest="36" 
-                            FontSize="12" 
-                            FontAttributes="Bold"
-                            Padding="14,0"
-                            Command="{Binding SeleccionarSaborRapidoCommand}"
-                            CommandParameter="Limón" />
-
-                    <Button Text="☕ Mármol" 
-                            BackgroundColor="#FAF8F5" 
-                            TextColor="#6D4C41" 
-                            BorderColor="#E0D7CD"
-                            BorderWidth="1"
-                            CornerRadius="18" 
-                            HeightRequest="36" 
-                            FontSize="12" 
-                            FontAttributes="Bold"
-                            Padding="14,0"
-                            Command="{Binding SeleccionarSaborRapidoCommand}"
-                            CommandParameter="Mármol" />
-
-                    <Button Text="🍊 Naranja" 
-                            BackgroundColor="#FAF8F5" 
-                            TextColor="#EF6C00" 
-                            BorderColor="#E0D7CD"
-                            BorderWidth="1"
-                            CornerRadius="18" 
-                            HeightRequest="36" 
-                            FontSize="12" 
-                            FontAttributes="Bold"
-                            Padding="14,0"
-                            Command="{Binding SeleccionarSaborRapidoCommand}"
-                            CommandParameter="Naranja" />
-
-                    <Button Text="🥛 Tres Leches" 
-                            BackgroundColor="#FAF8F5" 
-                            TextColor="#5D4037" 
-                            BorderColor="#E0D7CD"
-                            BorderWidth="1"
-                            CornerRadius="18" 
-                            HeightRequest="36" 
-                            FontSize="12" 
-                            FontAttributes="Bold"
-                            Padding="14,0"
-                            Command="{Binding SeleccionarSaborRapidoCommand}"
-                            CommandParameter="Esponja" />
-                </HorizontalStackLayout>
-            </ScrollView>
-
-            <!-- CARRUSEL DE VISUALIZACIÓN DINÁMICO DE PASTELES -->
-            <VerticalStackLayout Spacing="8">
-                <CarouselView x:Name="CarruselSabores" 
-                              ItemsSource="{Binding SaboresCarrusel}" 
-                              CurrentItem="{Binding ItemCarruselActual, Mode=TwoWay}"
-                              Position="{Binding PosicionCarrusel, Mode=TwoWay}"
-                              PeekAreaInsets="25" 
-                              HeightRequest="310" 
-                              Loop="False"
-                              HorizontalScrollBarVisibility="Never"
-                              IndicatorView="IndicadorCarrusel">
-                    <CarouselView.ItemTemplate>
-                        <DataTemplate x:DataType="models:PastelVisualItem">
-                            <Grid Padding="8,0">
-                                <Border Stroke="#EAE4DB" 
-                                        StrokeThickness="1" 
-                                        BackgroundColor="#FFFFFF" 
-                                        Padding="0">
-                                    <Border.StrokeShape>
-                                        <RoundRectangle CornerRadius="20" />
-                                    </Border.StrokeShape>
-                                    <Border.Shadow>
-                                        <Shadow Brush="#8B5E34" Offset="0,6" Radius="12" Opacity="0.10" />
-                                    </Border.Shadow>
-
-                                    <Grid RowDefinitions="185, *">
-                                        <!-- Imagen con Placeholder y Badges -->
-                                        <Grid Grid.Row="0">
-                                            <!-- Placeholder de respaldo -->
-                                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center">
-                                                <Label Text="{Binding Emoji}" FontSize="36" HorizontalOptions="Center" />
-                                                <Label Text="Dolce Vita" FontSize="11" TextColor="#BCAAA4" HorizontalOptions="Center" />
-                                            </VerticalStackLayout>
-
-                                            <!-- Imagen fotográfica en alta resolución -->
-                                            <Image Source="{Binding FotoUrl}" 
-                                                   Aspect="AspectFill" 
-                                                   HeightRequest="185" />
-
-                                            <!-- Degradado suave inferior en la imagen -->
-                                            <BoxView Color="#33000000" VerticalOptions="Fill" HorizontalOptions="Fill" />
-
-                                            <!-- Badges de Sabor y Cobertura sobre la foto -->
-                                            <HorizontalStackLayout Spacing="6" HorizontalOptions="Start" VerticalOptions="Start" Margin="12,12,0,0">
-                                                <Border BackgroundColor="#E6FFFFFF" StrokeThickness="0" Padding="8,4">
-                                                    <Border.StrokeShape>
-                                                        <RoundRectangle CornerRadius="8" />
-                                                    </Border.StrokeShape>
-                                                    <Label Text="{Binding BizcochoNombre, StringFormat='Sabor: {0}'}" FontSize="11" FontAttributes="Bold" TextColor="#3E2723" />
-                                                </Border>
-
-                                                <Border BackgroundColor="#E68B5E34" StrokeThickness="0" Padding="8,4">
-                                                    <Border.StrokeShape>
-                                                        <RoundRectangle CornerRadius="8" />
-                                                    </Border.StrokeShape>
-                                                    <Label Text="{Binding GlaseadoNombre, StringFormat='Cobertura: {0}'}" FontSize="11" FontAttributes="Bold" TextColor="#FFFFFF" />
-                                                </Border>
-                                            </HorizontalStackLayout>
-
-                                            <!-- Botón Expandir Imagen en Lightbox -->
-                                            <Border BackgroundColor="#B3000000" 
-                                                    StrokeThickness="0" 
-                                                    HeightRequest="28" 
-                                                    WidthRequest="28" 
-                                                    HorizontalOptions="End" 
-                                                    VerticalOptions="Start" 
-                                                    Margin="0,10,10,0">
-                                                <Border.StrokeShape>
-                                                    <RoundRectangle CornerRadius="8" />
-                                                </Border.StrokeShape>
-                                                <Label Text="⇱" FontSize="15" TextColor="#FFFFFF" HorizontalOptions="Center" VerticalOptions="Center" />
-                                                <Border.GestureRecognizers>
-                                                    <TapGestureRecognizer Tapped="OnExpandImageTapped" CommandParameter="{Binding FotoUrl}" />
-                                                </Border.GestureRecognizers>
-                                            </Border>
-                                        </Grid>
-
-                                        <!-- Información de la combinación -->
-                                        <VerticalStackLayout Grid.Row="1" Padding="14,10,14,12" Spacing="4">
-                                            <Grid ColumnDefinitions="*, Auto">
-                                                <Label Grid.Column="0" 
-                                                       Text="{Binding Nombre}" 
-                                                       FontSize="15" 
-                                                       FontAttributes="Bold" 
-                                                       TextColor="#3E2723" 
-                                                       LineBreakMode="TailTruncation" />
-
-                                                <Border Grid.Column="1" 
-                                                        BackgroundColor="#F5F0E6" 
-                                                        StrokeThickness="0" 
-                                                        Padding="6,2">
-                                                    <Border.StrokeShape>
-                                                        <RoundRectangle CornerRadius="6" />
-                                                    </Border.StrokeShape>
-                                                    <Label Text="★ Seleccionable" FontSize="10" FontAttributes="Bold" TextColor="#8B5E34" />
-                                                </Border>
-                                            </Grid>
-
-                                            <Label Text="{Binding Descripcion}" 
-                                                   FontSize="12" 
-                                                   TextColor="#795548" 
-                                                   LineBreakMode="TailTruncation" 
-                                                   MaxLines="2" />
-
-                                            <Label Text="{Binding RellenoSugerido, StringFormat='💡 Relleno sugerido: {0}'}" 
-                                                   FontSize="11" 
-                                                   TextColor="#8D6E63" 
-                                                   Margin="0,2,0,0" />
-                                        </VerticalStackLayout>
-                                    </Grid>
-                                </Border>
-                            </Grid>
-                        </DataTemplate>
-                    </CarouselView.ItemTemplate>
-                </CarouselView>
-
-                <!-- Puntos indicadores de posición del carrusel -->
-                <IndicatorView x:Name="IndicadorCarrusel" 
-                               IndicatorColor="#D7CCC8" 
-                               SelectedIndicatorColor="#8B5E34" 
-                               HorizontalOptions="Center" 
-                               Margin="0,2,0,4" />
-            </VerticalStackLayout>
-
-            <!-- Banner Informativo de Selección Actual en Tiempo Real -->
-            <Border BackgroundColor="#FAF8F5" 
-                    Stroke="#E0D7CD" 
-                    StrokeThickness="1" 
-                    Padding="14,10" 
-                    Margin="0,-5,0,0">
+            <!-- LIVE CAKE PREVIEW CANVAS (GRID MODULAR EN TIEMPO REAL) -->
+            <Border Stroke="#8B5E34" 
+                    StrokeThickness="1.5" 
+                    BackgroundColor="#FFFFFF" 
+                    Padding="15"
+                    Margin="0,5,0,10">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="12" />
+                    <RoundRectangle CornerRadius="24" />
                 </Border.StrokeShape>
-                <Grid ColumnDefinitions="Auto, *">
-                    <Label Grid.Column="0" Text="✨" FontSize="18" VerticalOptions="Center" Margin="0,0,10,0"/>
-                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                        <Label Text="Vista previa activa reflejada en tu pedido:" FontSize="11" TextColor="#8D6E63" />
-                        <Label Text="{Binding VistaPreviaSubtitulo}" FontSize="13" FontAttributes="Bold" TextColor="#3E2723" />
-                    </VerticalStackLayout>
-                </Grid>
+                <Border.Shadow>
+                    <Shadow Brush="#8B5E34" Offset="0,8" Radius="20" Opacity="0.14" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
+                    <Label Text="Previsualización de Capas" 
+                           FontSize="12" 
+                           FontAttributes="Bold" 
+                           TextColor="#A1887F" 
+                           HorizontalOptions="Center" 
+                           CharacterSpacing="1"/>
+
+                    <!-- Grid de superposición exacta (Isometric Avatar Stacking) -->
+                    <Grid WidthRequest="280" HeightRequest="280" HorizontalOptions="Center" VerticalOptions="Center">
+                        <!-- Capa Base: Bizcocho -->
+                        <Image Source="{Binding BizcochoPreviewUrl}"
+                               Aspect="AspectFit"
+                               HorizontalOptions="Fill"
+                               VerticalOptions="Fill" />
+
+                        <!-- Capa Intermedia: Relleno -->
+                        <Image Source="{Binding RellenoPreviewUrl}"
+                               Aspect="AspectFit"
+                               HorizontalOptions="Fill"
+                               VerticalOptions="Fill" />
+
+                        <!-- Capa Superior: Glaseado / Cubierta -->
+                        <Image Source="{Binding GlaseadoPreviewUrl}"
+                               Aspect="AspectFit"
+                               HorizontalOptions="Fill"
+                               VerticalOptions="Fill" />
+                    </Grid>
+
+                    <!-- Chip de Resumen de Ingredientes -->
+                    <Border BackgroundColor="#FAF8F5" Stroke="#EAE4DB" StrokeThickness="1" Padding="14,8" HorizontalOptions="Center">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Label Text="{Binding ResumenSeleccion}" 
+                               FontSize="12" 
+                               FontAttributes="Bold" 
+                               TextColor="#5D4037" 
+                               HorizontalOptions="Center" 
+                               HorizontalTextAlignment="Center"/>
+                    </Border>
+                </VerticalStackLayout>
             </Border>
 
-            <!-- Formulario de Configuración del Pastel y Pedido -->
+            <!-- 1. SELECTOR VISUAL DE BIZCOCHOS -->
+            <VerticalStackLayout Spacing="10">
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center" Margin="4,0,0,0">
+                    <Border BackgroundColor="{StaticResource DolceGold}" StrokeThickness="0" WidthRequest="26" HeightRequest="26">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="13" /></Border.StrokeShape>
+                        <Label Text="1" FontSize="13" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Elige tu Bizcocho (Base)" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource DarkCocoa}" VerticalOptions="Center"/>
+                </HorizontalStackLayout>
+                <CollectionView ItemsSource="{Binding Bizcochos}"
+                                SelectedItem="{Binding BizcochoSeleccionado, Mode=TwoWay}"
+                                SelectionMode="Single"
+                                HeightRequest="165">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:CatBizcocho">
+                            <Border Stroke="{StaticResource BorderSand}" 
+                                    StrokeThickness="1.5" 
+                                    BackgroundColor="{StaticResource SurfaceWhite}" 
+                                    WidthRequest="130" 
+                                    HeightRequest="155" 
+                                    Padding="10">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="16" />
+                                </Border.StrokeShape>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup Name="CommonStates">
+                                        <VisualState Name="Normal" />
+                                        <VisualState Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="Stroke" Value="{StaticResource DolceRose}" />
+                                                <Setter Property="StrokeThickness" Value="2.5" />
+                                                <Setter Property="BackgroundColor" Value="#FFF5F5" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:PedidoPersonalizadoViewModel}}, Path=SeleccionarBizcochoCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
+                                    <Border BackgroundColor="{StaticResource SurfaceSoft}" StrokeThickness="0" HeightRequest="84" WidthRequest="106" Padding="4">
+                                        <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                                        <Image Source="{Binding ImagenUrl}" Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                    </Border>
+                                    <Label Text="{Binding Nombre}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource DarkCocoa}" HorizontalTextAlignment="Center" MaxLines="1" LineBreakMode="TailTruncation"/>
+                                    <Label Text="{Binding CostoAdicional, StringFormat='+${0:N2}'}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource DolceGold}" HorizontalTextAlignment="Center"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <!-- 2. SELECTOR VISUAL DE RELLENOS -->
+            <VerticalStackLayout Spacing="10">
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center" Margin="4,0,0,0">
+                    <Border BackgroundColor="{StaticResource DolceGold}" StrokeThickness="0" WidthRequest="26" HeightRequest="26">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="13" /></Border.StrokeShape>
+                        <Label Text="2" FontSize="13" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Elige tu Relleno (Medio)" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource DarkCocoa}" VerticalOptions="Center"/>
+                </HorizontalStackLayout>
+                <CollectionView ItemsSource="{Binding Rellenos}"
+                                SelectedItem="{Binding RellenoSeleccionado, Mode=TwoWay}"
+                                SelectionMode="Single"
+                                HeightRequest="165">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:CatRelleno">
+                            <Border Stroke="{StaticResource BorderSand}" 
+                                    StrokeThickness="1.5" 
+                                    BackgroundColor="{StaticResource SurfaceWhite}" 
+                                    WidthRequest="130" 
+                                    HeightRequest="155" 
+                                    Padding="10">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="16" />
+                                </Border.StrokeShape>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup Name="CommonStates">
+                                        <VisualState Name="Normal" />
+                                        <VisualState Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="Stroke" Value="{StaticResource DolceRose}" />
+                                                <Setter Property="StrokeThickness" Value="2.5" />
+                                                <Setter Property="BackgroundColor" Value="#FFF5F5" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:PedidoPersonalizadoViewModel}}, Path=SeleccionarRellenoCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
+                                    <Border BackgroundColor="{StaticResource SurfaceSoft}" StrokeThickness="0" HeightRequest="84" WidthRequest="106" Padding="4">
+                                        <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                                        <Image Source="{Binding ImagenUrl}" Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                    </Border>
+                                    <Label Text="{Binding Nombre}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource DarkCocoa}" HorizontalTextAlignment="Center" MaxLines="1" LineBreakMode="TailTruncation"/>
+                                    <Label Text="{Binding CostoAdicional, StringFormat='+${0:N2}'}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource DolceGold}" HorizontalTextAlignment="Center"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <!-- 3. SELECTOR VISUAL DE GLASEADOS -->
+            <VerticalStackLayout Spacing="10">
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center" Margin="4,0,0,0">
+                    <Border BackgroundColor="{StaticResource DolceGold}" StrokeThickness="0" WidthRequest="26" HeightRequest="26">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="13" /></Border.StrokeShape>
+                        <Label Text="3" FontSize="13" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Elige tu Glaseado o Cobertura (Corona)" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource DarkCocoa}" VerticalOptions="Center"/>
+                </HorizontalStackLayout>
+                <CollectionView ItemsSource="{Binding Glaseados}"
+                                SelectedItem="{Binding GlaseadoSeleccionado, Mode=TwoWay}"
+                                SelectionMode="Single"
+                                HeightRequest="165">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:CatGlaseado">
+                            <Border Stroke="{StaticResource BorderSand}" 
+                                    StrokeThickness="1.5" 
+                                    BackgroundColor="{StaticResource SurfaceWhite}" 
+                                    WidthRequest="130" 
+                                    HeightRequest="155" 
+                                    Padding="10">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="16" />
+                                </Border.StrokeShape>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup Name="CommonStates">
+                                        <VisualState Name="Normal" />
+                                        <VisualState Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="Stroke" Value="{StaticResource DolceRose}" />
+                                                <Setter Property="StrokeThickness" Value="2.5" />
+                                                <Setter Property="BackgroundColor" Value="#FFF5F5" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:PedidoPersonalizadoViewModel}}, Path=SeleccionarGlaseadoCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" VerticalOptions="Center" HorizontalOptions="Center">
+                                    <Border BackgroundColor="{StaticResource SurfaceSoft}" StrokeThickness="0" HeightRequest="84" WidthRequest="106" Padding="4">
+                                        <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
+                                        <Image Source="{Binding ImagenUrl}" Aspect="AspectFit" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                    </Border>
+                                    <Label Text="{Binding Nombre}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource DarkCocoa}" HorizontalTextAlignment="Center" MaxLines="1" LineBreakMode="TailTruncation"/>
+                                    <Label Text="{Binding CostoAdicional, StringFormat='+${0:N2}'}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource DolceGold}" HorizontalTextAlignment="Center"/>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <!-- 4. PERSONALIZACIÓN Y DECORACIÓN (MENSAJE + FOTO FILEPICKER) -->
             <Border Stroke="#EAE4DB" 
                     StrokeThickness="1" 
                     BackgroundColor="#FFFFFF" 
-                    Padding="22" 
+                    Padding="20"
                     Margin="0,5,0,0">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="20" />
                 </Border.StrokeShape>
                 <Border.Shadow>
-                    <Shadow Brush="#8B5E34" Offset="0,6" Radius="15" Opacity="0.06" />
+                    <Shadow Brush="#8B5E34" Offset="0,4" Radius="12" Opacity="0.06" />
                 </Border.Shadow>
 
                 <VerticalStackLayout Spacing="16">
-                    <Label Text="Detalles de Personalización" FontSize="16" FontAttributes="Bold" TextColor="#3E2723" Margin="0,0,0,2"/>
+                    <Label Text="✨ Detalles de Personalización" FontSize="16" FontAttributes="Bold" TextColor="#3E2723" />
 
-                    <!-- Nombre del Pastel -->
+                    <!-- Nombre de la Creación -->
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Nombre de tu creación" FontSize="13" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
+                        <Label Text="Nombre de tu diseño" FontSize="14" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
                         <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" HeightRequest="50" Padding="15,0">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="12" />
                             </Border.StrokeShape>
-                            <Entry Placeholder="Ponle un nombre a tu pastel" 
+                            <Entry Placeholder="Ponle un nombre único a tu pastel" 
                                    Text="{Binding Nombre}" 
                                    BackgroundColor="Transparent" 
                                    TextColor="#3E2723" 
@@ -305,166 +284,141 @@
                         </Border>
                     </VerticalStackLayout>
 
-                    <!-- Tamaño -->
+                    <!-- Mensaje en el Pastel (Editor) -->
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Tamaño" FontSize="13" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
-                        <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" HeightRequest="50" Padding="15,0">
+                        <Label Text="✍️ Mensaje o Dedicatoria en el pastel" FontSize="14" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
+                        <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" Padding="15,10">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="12" />
                             </Border.StrokeShape>
-                            <Picker Title="Selecciona el tamaño" 
-                                    SelectedItem="{Binding Tamanio}" 
+                            <Editor Placeholder="Ej. ¡Feliz Cumpleaños Mariana! Te deseamos lo mejor con mucho amor..." 
+                                    Text="{Binding Mensaje}" 
+                                    MaxLength="120" 
+                                    HeightRequest="75" 
+                                    AutoSize="TextChanges" 
                                     BackgroundColor="Transparent" 
                                     TextColor="#3E2723" 
-                                    TitleColor="#BCAAA4" 
-                                    VerticalOptions="Center">
-                                <Picker.Items>
-                                    <x:String>Chico</x:String>
-                                    <x:String>Mediano</x:String>
-                                    <x:String>Grande</x:String>
-                                    <x:String>Extra Grande</x:String>
-                                </Picker.Items>
-                            </Picker>
+                                    PlaceholderColor="#BCAAA4" />
                         </Border>
                     </VerticalStackLayout>
 
-                    <!-- Sabor del Bizcocho (Sincronizado bidireccionalmente con el carrusel) -->
+                    <!-- Foto de Referencia de Decoración (FilePicker) -->
                     <VerticalStackLayout Spacing="6">
-                        <Label Text="Sabor del Bizcocho" FontSize="13" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
-                        <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" HeightRequest="50" Padding="15,0">
+                        <Label Text="📷 Foto de referencia para el repostero" FontSize="14" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
+                        <Button Text="📁 Seleccionar Foto de Decoración" 
+                                Command="{Binding SeleccionarDecoracionCommand}"
+                                BackgroundColor="#FAF8F5"
+                                TextColor="#5D4037"
+                                BorderColor="#D7CCC8"
+                                BorderWidth="1.5"
+                                CornerRadius="12"
+                                HeightRequest="48"
+                                FontSize="13"
+                                FontAttributes="Bold">
+                            <Button.Shadow>
+                                <Shadow Brush="#8B5E34" Offset="0,2" Radius="4" Opacity="0.05" />
+                            </Button.Shadow>
+                        </Button>
+
+                        <!-- Thumbnail de la foto seleccionada -->
+                        <Border IsVisible="{Binding TieneDecoracion}"
+                                Stroke="#E0D7CD"
+                                StrokeThickness="1"
+                                BackgroundColor="#FAF8F5"
+                                Padding="12"
+                                Margin="0,4,0,0">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="12" />
                             </Border.StrokeShape>
-                            <Picker Title="Selecciona el bizcocho" 
-                                    ItemsSource="{Binding Bizcochos}" 
-                                    ItemDisplayBinding="{Binding Nombre}" 
-                                    SelectedItem="{Binding BizcochoSeleccionado}" 
-                                    BackgroundColor="Transparent" 
-                                    TextColor="#3E2723" 
-                                    TitleColor="#BCAAA4" 
-                                    VerticalOptions="Center" />
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Image Source="{Binding ImagenDecoracion}" 
+                                       HeightRequest="130" 
+                                       Aspect="AspectFit" 
+                                       HorizontalOptions="Center" />
+                                <Label Text="{Binding NombreArchivoDecoracion}" 
+                                       FontSize="11" 
+                                       TextColor="#8D6E63" 
+                                       HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
                         </Border>
                     </VerticalStackLayout>
 
-                    <!-- Relleno -->
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Relleno" FontSize="13" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
-                        <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" HeightRequest="50" Padding="15,0">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="12" />
-                            </Border.StrokeShape>
-                            <Picker Title="Selecciona el relleno" 
-                                    ItemsSource="{Binding Rellenos}" 
-                                    ItemDisplayBinding="{Binding Nombre}" 
-                                    SelectedItem="{Binding RellenoSeleccionado}" 
-                                    BackgroundColor="Transparent" 
-                                    TextColor="#3E2723" 
-                                    TitleColor="#BCAAA4" 
-                                    VerticalOptions="Center" />
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <!-- Cobertura / Glaseado (Sincronizado bidireccionalmente con el carrusel) -->
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Cobertura / Glaseado" FontSize="13" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
-                        <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" HeightRequest="50" Padding="15,0">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="12" />
-                            </Border.StrokeShape>
-                            <Picker Title="Selecciona la cobertura" 
-                                    ItemsSource="{Binding Glaseados}" 
-                                    ItemDisplayBinding="{Binding Nombre}" 
-                                    SelectedItem="{Binding GlaseadoSeleccionado}" 
-                                    BackgroundColor="Transparent" 
-                                    TextColor="#3E2723" 
-                                    TitleColor="#BCAAA4" 
-                                    VerticalOptions="Center" />
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <!-- Categoría -->
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="Categoría" FontSize="13" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
-                        <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" HeightRequest="50" Padding="15,0">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="12" />
-                            </Border.StrokeShape>
-                            <Picker Title="Selecciona la categoría" 
-                                    ItemsSource="{Binding Categorias}" 
-                                    ItemDisplayBinding="{Binding categoria}" 
-                                    SelectedItem="{Binding CategoriaSeleccionada}" 
-                                    BackgroundColor="Transparent" 
-                                    TextColor="#3E2723" 
-                                    TitleColor="#BCAAA4" 
-                                    VerticalOptions="Center" />
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <!-- URL de la Foto del Diseño (Dinámica según selección o editable) -->
-                    <VerticalStackLayout Spacing="6">
-                        <Label Text="URL de la Foto de Referencia" FontSize="13" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
-                        <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" HeightRequest="50" Padding="15,0">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="12" />
-                            </Border.StrokeShape>
-                            <Entry Placeholder="Se actualiza según tu selección de sabor/cobertura" 
-                                   Text="{Binding FotoUrl}" 
-                                   BackgroundColor="Transparent" 
-                                   TextColor="#3E2723" 
-                                   PlaceholderColor="#BCAAA4" 
-                                   VerticalOptions="Center" />
-                        </Border>
-                    </VerticalStackLayout>
-
-                    <!-- Grid Fecha y Cantidad -->
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="15">
+                    <!-- Tamaño y Categoría -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <VerticalStackLayout Spacing="6" Grid.Column="0">
-                            <Label Text="Fecha de Entrega" FontSize="13" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
-                            <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" HeightRequest="50" Padding="15,0">
+                            <Label Text="Tamaño" FontSize="14" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
+                            <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" MinimumHeightRequest="58" Padding="12,4">
                                 <Border.StrokeShape>
                                     <RoundRectangle CornerRadius="12" />
                                 </Border.StrokeShape>
-                                <DatePicker MinimumDate="{Binding FechaMinima}" 
-                                            Date="{Binding FechaEntrega}" 
-                                            TextColor="#3E2723" 
-                                            VerticalOptions="Center"/>
+                                <Picker Title="Tamaño" SelectedItem="{Binding Tamanio}" BackgroundColor="Transparent" TextColor="#3E2723" TitleColor="#BCAAA4" VerticalOptions="Center">
+                                    <Picker.Items>
+                                        <x:String>Chico</x:String>
+                                        <x:String>Mediano</x:String>
+                                        <x:String>Grande</x:String>
+                                        <x:String>Extra Grande</x:String>
+                                    </Picker.Items>
+                                </Picker>
                             </Border>
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="6" Grid.Column="1">
-                            <Label Text="Cantidad" FontSize="13" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
-                            <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" HeightRequest="50" Padding="15,0">
+                            <Label Text="Categoría" FontSize="14" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
+                            <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" MinimumHeightRequest="58" Padding="12,4">
                                 <Border.StrokeShape>
                                     <RoundRectangle CornerRadius="12" />
                                 </Border.StrokeShape>
-                                <Entry Keyboard="Numeric" 
-                                       Placeholder="1" 
-                                       Text="{Binding Cantidad}" 
-                                       BackgroundColor="Transparent" 
-                                       TextColor="#3E2723" 
-                                       PlaceholderColor="#BCAAA4" 
-                                       VerticalOptions="Center"/>
+                                <Picker Title="Selecciona una categoría" 
+                                        ItemsSource="{Binding Categorias}" 
+                                        ItemDisplayBinding="{Binding categoria, x:DataType='models:CatCategoria'}" 
+                                        SelectedItem="{Binding CategoriaSeleccionada}" 
+                                        BackgroundColor="Transparent" 
+                                        TextColor="#3E2723" 
+                                        TitleColor="#BCAAA4" 
+                                        VerticalOptions="Center" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Fecha y Cantidad -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="6" Grid.Column="0">
+                            <Label Text="Fecha de Entrega" FontSize="14" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
+                            <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" MinimumHeightRequest="58" Padding="12,4">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <DatePicker MinimumDate="{Binding FechaMinima}" Date="{Binding FechaEntrega}" TextColor="#3E2723" VerticalOptions="Center"/>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6" Grid.Column="1">
+                            <Label Text="Cantidad" FontSize="14" FontAttributes="Bold" TextColor="#5D4037" Margin="4,0,0,0" />
+                            <Border Stroke="#E0D7CD" StrokeThickness="1" BackgroundColor="#FAF8F5" MinimumHeightRequest="58" Padding="12,4">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <Entry Keyboard="Numeric" Placeholder="1" Text="{Binding Cantidad}" BackgroundColor="Transparent" TextColor="#3E2723" PlaceholderColor="#BCAAA4" VerticalOptions="Center"/>
                             </Border>
                         </VerticalStackLayout>
                     </Grid>
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Botón Confirmar y Realizar Pedido -->
-            <Button Text="Confirmar y Realizar Pedido" 
+            <!-- BOTÓN PRINCIPAL DE ORDEN -->
+            <Button Text="🍰 Confirmar y Crear Pedido Personalizado" 
                     BackgroundColor="#8B5E34" 
                     TextColor="#FFFFFF" 
                     FontAttributes="Bold" 
-                    CornerRadius="14" 
-                    HeightRequest="54" 
-                    FontSize="16" 
-                    Margin="0,5,0,10" 
+                    CornerRadius="16" 
+                    HeightRequest="56" 
+                    FontSize="16"
+                    Margin="0,10,0,10" 
                     Command="{Binding GuardarPedidoCommand}">
                 <Button.Shadow>
-                    <Shadow Brush="#8B5E34" Offset="0,6" Radius="10" Opacity="0.2" />
+                    <Shadow Brush="#8B5E34" Offset="0,6" Radius="12" Opacity="0.25" />
                 </Button.Shadow>
             </Button>
-
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

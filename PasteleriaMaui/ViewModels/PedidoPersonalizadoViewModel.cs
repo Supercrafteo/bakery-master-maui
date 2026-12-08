@@ -2,77 +2,130 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using Microsoft.Maui.Storage;
 using PasteleriaMaui.Models;
 using PasteleriaMaui.Services;
 
 namespace PasteleriaMaui.ViewModels
 {
+    [QueryProperty(nameof(PastelBase), "PastelBase")]
     public class PedidoPersonalizadoViewModel : INotifyPropertyChanged
     {
         private readonly PastelApiService _pastelService;
         private readonly TransaccionesService _transaccionesService;
-        private bool _isSyncing = false;
 
-        public ObservableCollection<CatBizcocho> Bizcochos { get; } = new();
-        public ObservableCollection<CatRelleno> Rellenos { get; } = new();
-        public ObservableCollection<CatGlaseado> Glaseados { get; } = new();
-        public ObservableCollection<CatCategoria> Categorias { get; } = new();
-        public ObservableCollection<PastelVisualItem> SaboresCarrusel { get; } = new();
+        private Pastel? _pastelBase;
+        public Pastel? PastelBase
+        {
+            get => _pastelBase;
+            set
+            {
+                _pastelBase = value;
+                if (_pastelBase != null)
+                {
+                    Nombre = _pastelBase.Nombre;
+                    if (!string.IsNullOrWhiteSpace(_pastelBase.Tamanio)) Tamanio = _pastelBase.Tamanio;
+                    _ = AplicarPastelBaseAsync();
+                }
+                OnPropertyChanged();
+            }
+        }
 
-        private string _nombre = "Pastel de Chocolate con Ganache";
+        private async Task AplicarPastelBaseAsync()
+        {
+            if (_pastelBase == null) return;
+            if (_pastelBase.BizcochoId == 0 && _pastelBase.Id > 0)
+            {
+                var completo = await _pastelService.GetPastelByIdAsync(_pastelBase.Id);
+                if (completo != null) _pastelBase = completo;
+            }
+
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (Bizcochos.Any())
+                {
+                    var bSel = Bizcochos.FirstOrDefault(b => b.Id == _pastelBase.BizcochoId || b.Nombre == _pastelBase.Bizcocho?.Nombre);
+                    if (bSel != null) { BizcochoSeleccionado = null; BizcochoSeleccionado = bSel; }
+                }
+                if (Rellenos.Any())
+                {
+                    var rSel = Rellenos.FirstOrDefault(r => r.Id == _pastelBase.RellenoId || r.Nombre == _pastelBase.Relleno?.Nombre);
+                    if (rSel != null) { RellenoSeleccionado = null; RellenoSeleccionado = rSel; }
+                }
+                if (Glaseados.Any())
+                {
+                    var gSel = Glaseados.FirstOrDefault(g => g.Id == _pastelBase.GlaseadoId || g.Nombre == _pastelBase.Glaseado?.Nombre);
+                    if (gSel != null) { GlaseadoSeleccionado = null; GlaseadoSeleccionado = gSel; }
+                }
+                if (Categorias.Any())
+                {
+                    var cSel = Categorias.FirstOrDefault(c => c.Id == _pastelBase.CategoriaId);
+                    if (cSel != null) CategoriaSeleccionada = cSel;
+                }
+                OnPropertyChanged(nameof(ResumenSeleccion));
+            });
+        }
+
+        public ObservableCollection<CatBizcocho> Bizcochos { get; set; } = new();
+        public ObservableCollection<CatRelleno> Rellenos { get; set; } = new();
+        public ObservableCollection<CatGlaseado> Glaseados { get; set; } = new();
+        public ObservableCollection<CatCategoria> Categorias { get; set; } = new();
+
+        private string _nombre = "Mi Pastel Soñado";
         public string Nombre
         {
             get => _nombre;
-            set
-            {
-                if (_nombre != value)
-                {
-                    _nombre = value;
-                    OnPropertyChanged();
-                }
-            }
+            set { _nombre = value; OnPropertyChanged(); }
         }
 
         private string _tamanio = "Mediano";
         public string Tamanio
         {
             get => _tamanio;
+            set { _tamanio = value; OnPropertyChanged(); }
+        }
+
+        private string _mensaje = string.Empty;
+        public string Mensaje
+        {
+            get => _mensaje;
             set
             {
-                if (_tamanio != value)
-                {
-                    _tamanio = value;
-                    OnPropertyChanged();
-                }
+                var val = value ?? string.Empty;
+                if (val.Length > 50) val = val.Substring(0, 50);
+                _mensaje = val;
+                OnPropertyChanged();
             }
         }
 
-        private string _fotoUrl = "https://images.unsplash.com/photo-1578985545062-69928b1d9587";
-        public string FotoUrl
+        private string? _imagenDecoracion;
+        public string? ImagenDecoracion
         {
-            get => _fotoUrl;
+            get => _imagenDecoracion;
             set
             {
-                if (_fotoUrl != value)
-                {
-                    _fotoUrl = value;
-                    OnPropertyChanged();
-                }
+                _imagenDecoracion = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(TieneDecoracion));
             }
         }
+
+        private string _nombreArchivoDecoracion = "Sin foto de decoración";
+        public string NombreArchivoDecoracion
+        {
+            get => _nombreArchivoDecoracion;
+            set { _nombreArchivoDecoracion = value; OnPropertyChanged(); }
+        }
+
+        public bool TieneDecoracion => !string.IsNullOrEmpty(ImagenDecoracion);
+
+        public string FotoUrl { get; set; } = string.Empty;
 
         private DateTime _fechaEntrega = DateTime.Today.AddDays(2);
         public DateTime FechaEntrega
         {
             get => _fechaEntrega;
-            set
-            {
-                if (_fechaEntrega != value)
-                {
-                    _fechaEntrega = value;
-                    OnPropertyChanged();
-                }
-            }
+            set { _fechaEntrega = value; OnPropertyChanged(); }
         }
 
         public DateTime FechaMinima => DateTime.Today.AddDays(2);
@@ -81,14 +134,7 @@ namespace PasteleriaMaui.ViewModels
         public string Cantidad
         {
             get => _cantidad;
-            set
-            {
-                if (_cantidad != value)
-                {
-                    _cantidad = value;
-                    OnPropertyChanged();
-                }
-            }
+            set { _cantidad = value; OnPropertyChanged(); }
         }
 
         private CatBizcocho? _bizcochoSeleccionado;
@@ -101,7 +147,8 @@ namespace PasteleriaMaui.ViewModels
                 {
                     _bizcochoSeleccionado = value;
                     OnPropertyChanged();
-                    OnBizcochoOGlaseadoCambiado();
+                    OnPropertyChanged(nameof(BizcochoPreviewUrl));
+                    OnPropertyChanged(nameof(ResumenSeleccion));
                 }
             }
         }
@@ -116,6 +163,8 @@ namespace PasteleriaMaui.ViewModels
                 {
                     _rellenoSeleccionado = value;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(RellenoPreviewUrl));
+                    OnPropertyChanged(nameof(ResumenSeleccion));
                 }
             }
         }
@@ -130,7 +179,8 @@ namespace PasteleriaMaui.ViewModels
                 {
                     _glaseadoSeleccionado = value;
                     OnPropertyChanged();
-                    OnBizcochoOGlaseadoCambiado();
+                    OnPropertyChanged(nameof(GlaseadoPreviewUrl));
+                    OnPropertyChanged(nameof(ResumenSeleccion));
                 }
             }
         }
@@ -149,396 +199,196 @@ namespace PasteleriaMaui.ViewModels
             }
         }
 
-        private PastelVisualItem? _itemCarruselActual;
-        public PastelVisualItem? ItemCarruselActual
+        public string BizcochoPreviewUrl => BizcochoSeleccionado?.ImagenUrl ?? "bizcocho_vainilla.png";
+        public string RellenoPreviewUrl => RellenoSeleccionado?.ImagenUrl ?? "relleno_fresa.png";
+        public string GlaseadoPreviewUrl => GlaseadoSeleccionado?.ImagenUrl ?? "glaseado_fondant.png";
+
+        public string ResumenSeleccion =>
+            $"Pan: {BizcochoSeleccionado?.Nombre ?? "---"} (+${BizcochoSeleccionado?.CostoAdicional ?? 0m:N2}) • Relleno: {RellenoSeleccionado?.Nombre ?? "---"} (+${RellenoSeleccionado?.CostoAdicional ?? 0m:N2}) • Cubierta: {GlaseadoSeleccionado?.Nombre ?? "---"} (+${GlaseadoSeleccionado?.CostoAdicional ?? 0m:N2})";
+
+        public decimal TotalEstimado
         {
-            get => _itemCarruselActual;
-            set
+            get
             {
-                if (_itemCarruselActual != value)
+                decimal baseTamanio = Tamanio switch
                 {
-                    _itemCarruselActual = value;
-                    OnPropertyChanged();
-                    OnCarruselSeleccionado(value);
-                }
+                    "Chico" => 350m,
+                    "Grande" => 650m,
+                    "Extra Grande" => 850m,
+                    _ => 480m
+                };
+                return baseTamanio + (BizcochoSeleccionado?.CostoAdicional ?? 0m) + (RellenoSeleccionado?.CostoAdicional ?? 0m) + (GlaseadoSeleccionado?.CostoAdicional ?? 0m);
             }
         }
 
-        private int _posicionCarrusel = 0;
-        public int PosicionCarrusel
-        {
-            get => _posicionCarrusel;
-            set
-            {
-                if (_posicionCarrusel != value)
-                {
-                    _posicionCarrusel = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        private string _vistaPreviaSubtitulo = "Bizcocho de Chocolate con Cobertura Ganache";
-        public string VistaPreviaSubtitulo
-        {
-            get => _vistaPreviaSubtitulo;
-            set
-            {
-                if (_vistaPreviaSubtitulo != value)
-                {
-                    _vistaPreviaSubtitulo = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        private string _colorAcentoActual = "#5D4037";
-        public string ColorAcentoActual
-        {
-            get => _colorAcentoActual;
-            set
-            {
-                if (_colorAcentoActual != value)
-                {
-                    _colorAcentoActual = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
+        public string TotalEstimadoTexto => $"Total estimado: ${TotalEstimado:N2} MXN";
 
         public ICommand GuardarPedidoCommand { get; }
-        public ICommand SeleccionarSaborRapidoCommand { get; }
+        public ICommand SeleccionarDecoracionCommand { get; }
+        public ICommand SeleccionarBizcochoCommand { get; }
+        public ICommand SeleccionarRellenoCommand { get; }
+        public ICommand SeleccionarGlaseadoCommand { get; }
 
         public PedidoPersonalizadoViewModel()
         {
             _pastelService = new PastelApiService();
             _transaccionesService = new TransaccionesService();
+
             GuardarPedidoCommand = new Command(async () => await GuardarPedido());
-            SeleccionarSaborRapidoCommand = new Command<object>(param => SeleccionarSaborRapido(param));
+            SeleccionarDecoracionCommand = new Command(async () => await SeleccionarDecoracion());
+            SeleccionarBizcochoCommand = new Command<CatBizcocho>(b => { if (b != null) BizcochoSeleccionado = b; });
+            SeleccionarRellenoCommand = new Command<CatRelleno>(r => { if (r != null) RellenoSeleccionado = r; });
+            SeleccionarGlaseadoCommand = new Command<CatGlaseado>(g => { if (g != null) GlaseadoSeleccionado = g; });
 
-            InicializarCarrusel();
-            CargarCatalogos();
+            _ = CargarCatalogosAsync();
         }
 
-        private void InicializarCarrusel()
+        public async Task CargarCatalogosAsync()
         {
-            var presets = new List<PastelVisualItem>
-            {
-                new PastelVisualItem
-                {
-                    Id = 1,
-                    Nombre = "Chocolate Extremo & Ganache",
-                    BizcochoNombre = "Chocolate",
-                    GlaseadoNombre = "Ganache de Chocolate",
-                    RellenoSugerido = "Nutella",
-                    FotoUrl = "https://images.unsplash.com/photo-1578985545062-69928b1d9587",
-                    Descripcion = "Bizcocho húmedo de chocolate oscuro bañado con ganache brillante y virutas de cacao.",
-                    ColorAcento = "#5D4037",
-                    Emoji = "🍫",
-                    CategoriaId = 1
-                },
-                new PastelVisualItem
-                {
-                    Id = 2,
-                    Nombre = "Red Velvet Real & Queso Crema",
-                    BizcochoNombre = "Red Velvet",
-                    GlaseadoNombre = "Queso Crema",
-                    RellenoSugerido = "Mermelada de Frambuesa",
-                    FotoUrl = "https://images.unsplash.com/photo-1586788680434-30d324b2d46f",
-                    Descripcion = "Terciopelo rojo clásico con notas avainilladas y suave glaseado cremoso.",
-                    ColorAcento = "#C62828",
-                    Emoji = "❤️",
-                    CategoriaId = 1
-                },
-                new PastelVisualItem
-                {
-                    Id = 3,
-                    Nombre = "Vainilla Francesa & Chantilly",
-                    BizcochoNombre = "Vainilla",
-                    GlaseadoNombre = "Chantilly",
-                    RellenoSugerido = "Fresa",
-                    FotoUrl = "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3",
-                    Descripcion = "Bizcocho dorado de vainilla natural cubierto de crema chantilly ligera y frutos frescos.",
-                    ColorAcento = "#8D6E63",
-                    Emoji = "🍓",
-                    CategoriaId = 4
-                },
-                new PastelVisualItem
-                {
-                    Id = 4,
-                    Nombre = "Zanahoria Rústica & Especias",
-                    BizcochoNombre = "Zanahoria",
-                    GlaseadoNombre = "Queso Crema",
-                    RellenoSugerido = "Crema Pastelera",
-                    FotoUrl = "https://images.unsplash.com/photo-1621303837174-89787a7d4729",
-                    Descripcion = "Bizcocho especiado con canela y nuez pecana, cubierto con generoso queso crema.",
-                    ColorAcento = "#E65100",
-                    Emoji = "🥕",
-                    CategoriaId = 8
-                },
-                new PastelVisualItem
-                {
-                    Id = 5,
-                    Nombre = "Limón Cítrico & Merengue",
-                    BizcochoNombre = "Limón",
-                    GlaseadoNombre = "Merengue Italiano",
-                    RellenoSugerido = "Crema de Limón",
-                    FotoUrl = "https://images.unsplash.com/photo-1519869325930-281384150729",
-                    Descripcion = "Bizcocho refrescante infusionado en limón eureka con copetes de merengue tostado.",
-                    ColorAcento = "#F57F17",
-                    Emoji = "🍋",
-                    CategoriaId = 1
-                },
-                new PastelVisualItem
-                {
-                    Id = 6,
-                    Nombre = "Mármol Suizo & Buttercream",
-                    BizcochoNombre = "Mármol",
-                    GlaseadoNombre = "Crema de Mantequilla",
-                    RellenoSugerido = "Cajeta",
-                    FotoUrl = "https://images.unsplash.com/photo-1535141192574-5d4897c12636",
-                    Descripcion = "Fusión armoniosa de vainilla y cacao con sedosa crema de mantequilla artesanal.",
-                    ColorAcento = "#6D4C41",
-                    Emoji = "☕",
-                    CategoriaId = 4
-                },
-                new PastelVisualItem
-                {
-                    Id = 7,
-                    Nombre = "Naranja Silvestre & Fondant",
-                    BizcochoNombre = "Naranja",
-                    GlaseadoNombre = "Fondant",
-                    RellenoSugerido = "Durazno",
-                    FotoUrl = "https://images.unsplash.com/photo-1550617931-e17a7b70dce2",
-                    Descripcion = "Sabor cítrico delicado con un acabado elegante y pulido en fondant dulce.",
-                    ColorAcento = "#EF6C00",
-                    Emoji = "🍊",
-                    CategoriaId = 7
-                },
-                new PastelVisualItem
-                {
-                    Id = 8,
-                    Nombre = "Tres Leches & Canela",
-                    BizcochoNombre = "Esponja",
-                    GlaseadoNombre = "Chantilly",
-                    RellenoSugerido = "Crema Pastelera",
-                    FotoUrl = "https://images.unsplash.com/photo-1565958011703-44f9829ba187",
-                    Descripcion = "Esponja aireada empapada en tres leches dulces con copete de crema y canela.",
-                    ColorAcento = "#A1887F",
-                    Emoji = "🥛",
-                    CategoriaId = 4
-                }
-            };
-
-            foreach (var preset in presets)
-            {
-                SaboresCarrusel.Add(preset);
-            }
-
-            _itemCarruselActual = SaboresCarrusel.FirstOrDefault();
-        }
-
-        private async void CargarCatalogos()
-        {
-            var bizcos = await _pastelService.GetBizcochosAsync();
-            foreach (var b in bizcos) Bizcochos.Add(b);
-
-            var rels = await _pastelService.GetRellenosAsync();
-            foreach (var r in rels) Rellenos.Add(r);
-
-            var glas = await _pastelService.GetGlaseadosAsync();
-            foreach (var g in glas) Glaseados.Add(g);
-
-            var cats = await _pastelService.GetCategoriasAsync();
-            foreach (var c in cats) Categorias.Add(c);
-
-            // Sincronizar selección inicial
-            if (ItemCarruselActual != null)
-            {
-                SincronizarFormularioConItem(ItemCarruselActual);
-            }
-        }
-
-        private void SeleccionarSaborRapido(object? param)
-        {
-            if (param is PastelVisualItem visualItem)
-            {
-                ItemCarruselActual = visualItem;
-                int index = SaboresCarrusel.IndexOf(visualItem);
-                if (index >= 0)
-                {
-                    PosicionCarrusel = index;
-                }
-            }
-            else if (param is string saborNombre && !string.IsNullOrWhiteSpace(saborNombre))
-            {
-                var match = SaboresCarrusel.FirstOrDefault(s => 
-                    string.Equals(s.BizcochoNombre, saborNombre, StringComparison.OrdinalIgnoreCase) ||
-                    s.Nombre.Contains(saborNombre, StringComparison.OrdinalIgnoreCase));
-
-                if (match != null)
-                {
-                    ItemCarruselActual = match;
-                    int index = SaboresCarrusel.IndexOf(match);
-                    if (index >= 0)
-                    {
-                        PosicionCarrusel = index;
-                    }
-                }
-            }
-        }
-
-        private void OnCarruselSeleccionado(PastelVisualItem? item)
-        {
-            if (item == null || _isSyncing) return;
-            _isSyncing = true;
             try
             {
-                SincronizarFormularioConItem(item);
-            }
-            finally
-            {
-                _isSyncing = false;
-            }
-        }
-
-        private void SincronizarFormularioConItem(PastelVisualItem item)
-        {
-            FotoUrl = item.FotoUrl;
-            Nombre = item.Nombre;
-            ColorAcentoActual = item.ColorAcento;
-            VistaPreviaSubtitulo = $"{item.BizcochoNombre} • {item.GlaseadoNombre}";
-
-            // Sincronizar Bizcocho
-            var biz = Bizcochos.FirstOrDefault(b => string.Equals(b.Nombre, item.BizcochoNombre, StringComparison.OrdinalIgnoreCase));
-            if (biz != null)
-            {
-                _bizcochoSeleccionado = biz;
-                OnPropertyChanged(nameof(BizcochoSeleccionado));
-            }
-
-            // Sincronizar Glaseado (Cobertura)
-            var gla = Glaseados.FirstOrDefault(g => string.Equals(g.Nombre, item.GlaseadoNombre, StringComparison.OrdinalIgnoreCase));
-            if (gla != null)
-            {
-                _glaseadoSeleccionado = gla;
-                OnPropertyChanged(nameof(GlaseadoSeleccionado));
-            }
-
-            // Sincronizar Relleno sugerido si está disponible
-            if (!string.IsNullOrEmpty(item.RellenoSugerido))
-            {
-                var rel = Rellenos.FirstOrDefault(r => string.Equals(r.Nombre, item.RellenoSugerido, StringComparison.OrdinalIgnoreCase));
-                if (rel != null)
+                var bizcos = await _pastelService.GetBizcochosAsync();
+                if (bizcos.Count > 0)
                 {
-                    _rellenoSeleccionado = rel;
+                    Bizcochos.Clear();
+                    foreach (var b in bizcos) Bizcochos.Add(b);
+                    BizcochoSeleccionado = _pastelBase != null
+                        ? (Bizcochos.FirstOrDefault(b => b.Id == _pastelBase.BizcochoId || b.Nombre == _pastelBase.Bizcocho?.Nombre) ?? Bizcochos[0])
+                        : (BizcochoSeleccionado ?? Bizcochos[0]);
+                }
+
+                var rels = await _pastelService.GetRellenosAsync();
+                if (rels.Count > 0)
+                {
+                    Rellenos.Clear();
+                    foreach (var r in rels) Rellenos.Add(r);
+                    RellenoSeleccionado = _pastelBase != null
+                        ? (Rellenos.FirstOrDefault(r => r.Id == _pastelBase.RellenoId || r.Nombre == _pastelBase.Relleno?.Nombre) ?? Rellenos[0])
+                        : (RellenoSeleccionado ?? Rellenos[0]);
+                }
+
+                var glas = await _pastelService.GetGlaseadosAsync();
+                if (glas.Count > 0)
+                {
+                    Glaseados.Clear();
+                    foreach (var g in glas) Glaseados.Add(g);
+                    GlaseadoSeleccionado = _pastelBase != null
+                        ? (Glaseados.FirstOrDefault(g => g.Id == _pastelBase.GlaseadoId || g.Nombre == _pastelBase.Glaseado?.Nombre) ?? Glaseados[0])
+                        : (GlaseadoSeleccionado ?? Glaseados[0]);
+                }
+
+                var cats = await _pastelService.GetCategoriasAsync();
+                Categorias.Clear();
+                foreach (var c in cats) Categorias.Add(c);
+                if (_pastelBase != null && Categorias.Count > 0)
+                    CategoriaSeleccionada = Categorias.FirstOrDefault(c => c.Id == _pastelBase.CategoriaId) ?? Categorias[0];
+
+                await Task.Delay(150);
+                if (_pastelBase != null && _pastelBase.BizcochoId == 0 && _pastelBase.Id > 0)
+                {
+                    var completo = await _pastelService.GetPastelByIdAsync(_pastelBase.Id);
+                    if (completo != null) _pastelBase = completo;
+                }
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    if (_pastelBase != null)
+                    {
+                        var bSel = Bizcochos.FirstOrDefault(b => b.Id == _pastelBase.BizcochoId || b.Nombre == _pastelBase.Bizcocho?.Nombre);
+                        var rSel = Rellenos.FirstOrDefault(r => r.Id == _pastelBase.RellenoId || r.Nombre == _pastelBase.Relleno?.Nombre);
+                        var gSel = Glaseados.FirstOrDefault(g => g.Id == _pastelBase.GlaseadoId || g.Nombre == _pastelBase.Glaseado?.Nombre);
+                        if (bSel != null) { BizcochoSeleccionado = null; BizcochoSeleccionado = bSel; }
+                        if (rSel != null) { RellenoSeleccionado = null; RellenoSeleccionado = rSel; }
+                        if (gSel != null) { GlaseadoSeleccionado = null; GlaseadoSeleccionado = gSel; }
+                    }
+                    OnPropertyChanged(nameof(BizcochoSeleccionado));
                     OnPropertyChanged(nameof(RellenoSeleccionado));
+                    OnPropertyChanged(nameof(GlaseadoSeleccionado));
+                    OnPropertyChanged(nameof(CategoriaSeleccionada));
+                    OnPropertyChanged(nameof(ResumenSeleccion));
+                });
+
+                // Fallback de contingencia: Si la API de categorías no devuelve datos, asegurar catálogo base
+                if (Categorias.Count == 0)
+                {
+                    var catsBase = new List<CatCategoria>
+                    {
+                        new() { Id = 1, categoria = "Gourmet" },
+                        new() { Id = 2, categoria = "Infantil" },
+                        new() { Id = 3, categoria = "Boda" },
+                        new() { Id = 4, categoria = "Tradicional" },
+                        new() { Id = 5, categoria = "Dietético" },
+                        new() { Id = 6, categoria = "Quinceañera" },
+                        new() { Id = 7, categoria = "Temático" },
+                        new() { Id = 8, categoria = "Vegano" },
+                        new() { Id = 9, categoria = "Aniversario" }
+                    };
+                    foreach (var c in catsBase) Categorias.Add(c);
+                }
+
+                if (Categorias.Count > 0 && CategoriaSeleccionada == null)
+                {
+                    CategoriaSeleccionada = Categorias[0];
                 }
             }
-
-            // Sincronizar Categoría por defecto si está disponible
-            var cat = Categorias.FirstOrDefault(c => c.Id == item.CategoriaId);
-            if (cat != null)
+            catch (Exception ex)
             {
-                _categoriaSeleccionada = cat;
-                OnPropertyChanged(nameof(CategoriaSeleccionada));
+                Console.WriteLine($"Error al cargar catálogos: {ex.Message}");
+                if (Categorias.Count == 0)
+                {
+                    var catsBase = new List<CatCategoria>
+                    {
+                        new() { Id = 1, categoria = "Gourmet" },
+                        new() { Id = 2, categoria = "Infantil" },
+                        new() { Id = 3, categoria = "Boda" },
+                        new() { Id = 4, categoria = "Tradicional" },
+                        new() { Id = 5, categoria = "Temático" }
+                    };
+                    foreach (var c in catsBase) Categorias.Add(c);
+                    CategoriaSeleccionada = Categorias[0];
+                }
             }
         }
 
-        private void OnBizcochoOGlaseadoCambiado()
+        private async Task SeleccionarDecoracion()
         {
-            if (_isSyncing) return;
-
-            string bizNombre = BizcochoSeleccionado?.Nombre ?? string.Empty;
-            string glaNombre = GlaseadoSeleccionado?.Nombre ?? string.Empty;
-
-            if (string.IsNullOrEmpty(bizNombre) && string.IsNullOrEmpty(glaNombre)) return;
-
-            // Buscar si existe un item exacto en el carrusel
-            var exacto = SaboresCarrusel.FirstOrDefault(s =>
-                string.Equals(s.BizcochoNombre, bizNombre, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(s.GlaseadoNombre, glaNombre, StringComparison.OrdinalIgnoreCase));
-
-            if (exacto != null)
+            try
             {
-                _isSyncing = true;
-                ItemCarruselActual = exacto;
-                int idx = SaboresCarrusel.IndexOf(exacto);
-                if (idx >= 0) PosicionCarrusel = idx;
-                FotoUrl = exacto.FotoUrl;
-                ColorAcentoActual = exacto.ColorAcento;
-                VistaPreviaSubtitulo = $"{bizNombre} • {glaNombre}";
-                _isSyncing = false;
-                return;
+                var result = await FilePicker.Default.PickAsync(new PickOptions
+                {
+                    PickerTitle = "Selecciona la foto de referencia para decoración",
+                    FileTypes = FilePickerFileType.Images
+                });
+
+                if (result != null)
+                {
+                    ImagenDecoracion = result.FullPath;
+                    NombreArchivoDecoracion = result.FileName;
+                    FotoUrl = result.FullPath;
+                }
             }
-
-            // Si no hay match exacto de ambos, buscar coincidencia por sabor de bizcocho
-            var porBizcocho = SaboresCarrusel.FirstOrDefault(s =>
-                string.Equals(s.BizcochoNombre, bizNombre, StringComparison.OrdinalIgnoreCase));
-
-            if (porBizcocho != null)
+            catch (Exception ex)
             {
-                _isSyncing = true;
-                int idx = SaboresCarrusel.IndexOf(porBizcocho);
-                if (idx >= 0) PosicionCarrusel = idx;
-                _isSyncing = false;
+                await Application.Current.MainPage.DisplayAlert("Error", $"No se pudo cargar la imagen: {ex.Message}", "OK");
             }
-
-            // Resolver imagen dinámica representativa de la combinación
-            FotoUrl = ResolverImagenDinamica(bizNombre, glaNombre);
-            ColorAcentoActual = porBizcocho?.ColorAcento ?? "#8B5E34";
-            VistaPreviaSubtitulo = $"{bizNombre} con Cobertura de {glaNombre}";
-        }
-
-        private string ResolverImagenDinamica(string bizcocho, string glaseado)
-        {
-            // Mapeo dinámico e inteligente de imágenes de alta fidelidad según sabor y cobertura
-            string key = $"{bizcocho}_{glaseado}".ToLowerInvariant();
-
-            if (key.Contains("chocolate") && (key.Contains("ganache") || key.Contains("espejo")))
-                return "https://images.unsplash.com/photo-1578985545062-69928b1d9587";
-            if (key.Contains("chocolate"))
-                return "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62";
-            if (key.Contains("red velvet"))
-                return "https://images.unsplash.com/photo-1586788680434-30d324b2d46f";
-            if (key.Contains("zanahoria"))
-                return "https://images.unsplash.com/photo-1621303837174-89787a7d4729";
-            if (key.Contains("limón") || key.Contains("limon"))
-                return "https://images.unsplash.com/photo-1519869325930-281384150729";
-            if (key.Contains("naranja"))
-                return "https://images.unsplash.com/photo-1550617931-e17a7b70dce2";
-            if (key.Contains("mármol") || key.Contains("marmol"))
-                return "https://images.unsplash.com/photo-1535141192574-5d4897c12636";
-            if (key.Contains("esponja") || key.Contains("tres leches"))
-                return "https://images.unsplash.com/photo-1565958011703-44f9829ba187";
-            if (key.Contains("fondant"))
-                return "https://images.unsplash.com/photo-1535254973040-607b474cb50d";
-            if (key.Contains("merengue"))
-                return "https://images.unsplash.com/photo-1519869325930-281384150729";
-            if (key.Contains("queso"))
-                return "https://images.unsplash.com/photo-1533134242443-d4fd215305ad";
-            
-            // Imagen de vainilla gourmet por defecto
-            return "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3";
         }
 
         private async Task GuardarPedido()
         {
-            if (string.IsNullOrWhiteSpace(Nombre) || 
-                BizcochoSeleccionado == null || 
-                RellenoSeleccionado == null || 
-                GlaseadoSeleccionado == null || 
-                CategoriaSeleccionada == null || 
-                string.IsNullOrWhiteSpace(Tamanio) || 
+            if (string.IsNullOrWhiteSpace(Nombre) ||
+                BizcochoSeleccionado == null ||
+                RellenoSeleccionado == null ||
+                GlaseadoSeleccionado == null ||
+                CategoriaSeleccionada == null ||
+                string.IsNullOrWhiteSpace(Tamanio) ||
                 string.IsNullOrWhiteSpace(Cantidad))
             {
-                await Application.Current.MainPage.DisplayAlert("Error", "Por favor, completa todos los campos requeridos.", "OK");
+                await Application.Current.MainPage.DisplayAlert("Campos Incompletos", "Por favor completa la información básica de tu pastel.", "OK");
                 return;
             }
 
             if (!int.TryParse(Cantidad, out int qty) || qty <= 0)
             {
-                await Application.Current.MainPage.DisplayAlert("Error", "La cantidad debe ser un número válido mayor a 0.", "OK");
+                await Application.Current.MainPage.DisplayAlert("Cantidad Inválida", "La cantidad debe ser un número entero mayor a 0.", "OK");
                 return;
             }
 
@@ -546,12 +396,15 @@ namespace PasteleriaMaui.ViewModels
             {
                 Nombre = Nombre,
                 Tamanio = Tamanio,
-                FotoUrl = string.IsNullOrWhiteSpace(FotoUrl) ? "https://images.unsplash.com/photo-1578985545062-69928b1d9587" : FotoUrl,
+                FotoUrl = FotoUrl,
+                Mensaje = Mensaje,
+                ImagenDecoracion = ImagenDecoracion,
                 BizcochoId = BizcochoSeleccionado.Id,
                 RellenoId = RellenoSeleccionado.Id,
                 GlaseadoId = GlaseadoSeleccionado.Id,
-                CategoriaId = CategoriaSeleccionada.Id,
-                IsPersonalizado = true
+                CategoriaId = CategoriaSeleccionada.Id > 0 ? CategoriaSeleccionada.Id : 1,
+                IsPersonalizado = true,
+                Activo = true
             };
 
             var pastelCreado = await _pastelService.RegistrarPastelAsync(nuevoPastel);
@@ -560,31 +413,34 @@ namespace PasteleriaMaui.ViewModels
                 var nuevoPedido = new Pedido
                 {
                     PastelId = pastelCreado.Id,
-                    UsuarioId = AppSession.CurrentUser?.Id ?? 2,
+                    UsuarioId = AppSession.CurrentUser?.Id,
                     Cantidad = qty,
-                    FechaEntrega = FechaEntrega
+                    FechaEntrega = FechaEntrega,
+                    Mensaje = Mensaje,
+                    ImagenDecoracion = ImagenDecoracion,
+                    HoraEntrega = "12:00 PM",
+                    ModalidadEntrega = "Recoger en Tienda"
                 };
 
                 var exito = await _transaccionesService.CrearPedidoAsync(nuevoPedido);
                 if (exito)
                 {
-                    await Application.Current.MainPage.DisplayAlert("¡Pedido Exitoso!", 
-                        $"Tu orden artesanal para '{Nombre}' ha sido creada exitosamente.\n" +
-                        $"Sabor: {BizcochoSeleccionado.Nombre}\n" +
-                        $"Cobertura: {GlaseadoSeleccionado.Nombre}\n" +
-                        $"Entrega: {FechaEntrega:dd/MM/yyyy}", "Aceptar");
+                    await Application.Current.MainPage.DisplayAlert("¡Pedido Exitoso!", "Tu pastel personalizado ha sido configurado y tu pedido se generó correctamente.", "Aceptar");
                     await Shell.Current.Navigation.PopAsync();
                 }
                 else
                 {
-                    await Application.Current.MainPage.DisplayAlert("Error", "El pastel se creó, pero falló el registro del pedido.", "OK");
+                    await Application.Current.MainPage.DisplayAlert("Error al Generar Pedido", "El pastel personalizado se guardó, pero hubo un problema al generar la orden de pedido.", "OK");
                 }
             }
             else
             {
                 if (!AppSession.HasAuthError)
                 {
-                    await Application.Current.MainPage.DisplayAlert("Error", "No se pudo registrar tu pastel personalizado.", "OK");
+                    var detalle = !string.IsNullOrWhiteSpace(_pastelService.UltimoError)
+                        ? $"\n\nDetalle: {_pastelService.UltimoError}"
+                        : "";
+                    await Application.Current.MainPage.DisplayAlert("Error", $"No se pudo registrar la creación del pastel en el servidor.{detalle}", "OK");
                 }
                 AppSession.HasAuthError = false;
             }

@@ -11,13 +11,47 @@ namespace PasteleriaMaui.ViewModels
     public class ListaPastelesViewModel : INotifyPropertyChanged
     {
         private readonly PastelApiService _apiService;
+        private List<Pastel> _todosLosPasteles = new();
         private ObservableCollection<Pastel> _pasteles;
+        private ObservableCollection<CatCategoria> _categorias = new();
+        private CatCategoria? _categoriaSeleccionada;
+        private string _searchText = string.Empty;
 
         public ObservableCollection<Pastel> Pasteles
         {
             get => _pasteles;
-            set { _pasteles = value; OnPropertyChanged(); }
+            set { _pasteles = value; OnPropertyChanged(); OnPropertyChanged(nameof(MostrarMensajeVacio)); }
         }
+
+        public ObservableCollection<CatCategoria> Categorias
+        {
+            get => _categorias;
+            set { _categorias = value; OnPropertyChanged(); }
+        }
+
+        public CatCategoria? CategoriaSeleccionada
+        {
+            get => _categoriaSeleccionada;
+            set
+            {
+                _categoriaSeleccionada = value;
+                OnPropertyChanged();
+                AplicarFiltros();
+            }
+        }
+
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                _searchText = value;
+                OnPropertyChanged();
+                AplicarFiltros();
+            }
+        }
+
+        public bool MostrarMensajeVacio => Pasteles == null || Pasteles.Count == 0;
 
         public ICommand CargarPastelesCommand { get; }
         public ICommand VerDetalleCommand { get; }
@@ -39,12 +73,42 @@ namespace PasteleriaMaui.ViewModels
 
         public async Task CargarPasteles()
         {
-            var pastelesApi = await _apiService.GetPastelesAsync();
+            // Cargar categorías si aún no están cargadas
+            if (Categorias.Count == 0)
+            {
+                var cats = await _apiService.GetCategoriasAsync();
+                Categorias.Clear();
+                Categorias.Add(new CatCategoria { Id = 0, categoria = "Todas" });
+                foreach (var c in cats) Categorias.Add(c);
+                _categoriaSeleccionada = Categorias.FirstOrDefault();
+                OnPropertyChanged(nameof(CategoriaSeleccionada));
+            }
+
+            // Filtro por rol: Si es cliente, solo solicitar y cargar pasteles activos
+            bool soloActivos = !IsAdmin;
+            var pastelesApi = await _apiService.GetPastelesAsync(soloActivos);
+            _todosLosPasteles = pastelesApi.Where(v => IsAdmin || v.Activo).ToList();
+            AplicarFiltros();
+        }
+
+        private void AplicarFiltros()
+        {
+            var filtrados = _todosLosPasteles.AsEnumerable();
+            if (CategoriaSeleccionada != null && CategoriaSeleccionada.Id != 0)
+            {
+                filtrados = filtrados.Where(p => p.CategoriaId == CategoriaSeleccionada.Id);
+            }
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                filtrados = filtrados.Where(p => p.Nombre.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
+            }
+
             Pasteles.Clear();
-            foreach (var v in pastelesApi)
+            foreach (var v in filtrados)
             {
                 Pasteles.Add(v);
             }
+            OnPropertyChanged(nameof(MostrarMensajeVacio));
         }
 
         private async Task RegistrarNuevo()
@@ -52,7 +116,7 @@ namespace PasteleriaMaui.ViewModels
             await Shell.Current.GoToAsync(nameof(RegistrarPastelPage));
         }
 
-        private async Task VerDetalle(Pastel pastel)
+        private async Task VerDetalle(Pastel? pastel)
         {
             if (pastel == null) return;
             
@@ -64,10 +128,9 @@ namespace PasteleriaMaui.ViewModels
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
-        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }
-

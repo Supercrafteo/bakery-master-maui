@@ -1,21 +1,26 @@
 using Microsoft.Maui.Controls;
+using PasteleriaMaui.ViewModels;
 
 namespace PasteleriaMaui.Views
 {
     public partial class PedidoPersonalizadoPage : ContentPage
     {
-        public PedidoPersonalizadoPage()
+        public PedidoPersonalizadoPage() : this(new PedidoPersonalizadoViewModel())
         {
-            InitializeComponent();
-            BindingContext = new ViewModels.PedidoPersonalizadoViewModel();
         }
 
-        private async void OnExpandImageTapped(object sender, TappedEventArgs e)
+        public PedidoPersonalizadoPage(PedidoPersonalizadoViewModel viewModel)
         {
-            var url = e.Parameter as string;
-            if (!string.IsNullOrWhiteSpace(url))
+            InitializeComponent();
+            BindingContext = viewModel;
+        }
+
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+            if (BindingContext is PedidoPersonalizadoViewModel vm)
             {
-                await Navigation.PushModalAsync(new ImagenLightboxPage(url), true);
+                await vm.CargarCatalogosAsync();
             }
         }
     }
