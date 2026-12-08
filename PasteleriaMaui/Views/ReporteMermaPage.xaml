@@ -5,6 +5,10 @@
              Title="Control de Mermas"
              BackgroundColor="#F7F4EF">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
     <Grid RowDefinitions="Auto, *">
 
         <!-- ENCABEZADO Y SELECTOR DE PESTAÑAS -->

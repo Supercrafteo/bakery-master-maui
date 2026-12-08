@@ -14,5 +14,10 @@ namespace PasteleriaMaui.Views
         public ComprobantePedidoPage() : this(new ComprobantePedidoViewModel())
         {
         }
+
+        private async void OnRegresarClicked(object sender, EventArgs e)
+        {
+            await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this, popToRoot: true);
+        }
     }
 }

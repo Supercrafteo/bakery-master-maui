@@ -217,4 +217,9 @@ public partial class ReporteEntregasPage : ContentPage
         await DisplayAlert("Vista Imprimible de Entregas", sb.ToString(), "Cerrar");
     }
     #endregion
+
+    private async void OnRegresarClicked(object sender, EventArgs e)
+    {
+        await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this);
+    }
 }

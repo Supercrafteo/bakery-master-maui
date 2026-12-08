@@ -14,4 +14,9 @@ public partial class CatalogosPage : ContentPage
 	{
 		base.OnAppearing();
 	}
+
+	private async void OnRegresarClicked(object sender, EventArgs e)
+	{
+		await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this);
+	}
 }

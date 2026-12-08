@@ -7,7 +7,11 @@
              Title="Comanda de Cocina"
              BackgroundColor="#F7F4EF">
 
-    <Grid RowDefinitions="Auto, Auto, *">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
         <!-- BARRA SUPERIOR / ENCABEZADO KDS -->
         <Grid Grid.Row="0" Margin="20,15,20,5" ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
             <VerticalStackLayout Grid.Column="0" Spacing="2">
@@ -39,8 +43,28 @@
             </Border>
         </Grid>
 
+        <!-- BUSCADOR POR FOLIO -->
+        <Border Grid.Row="1"
+                Stroke="#EAE4DB"
+                StrokeThickness="1"
+                BackgroundColor="#FFFFFF"
+                HeightRequest="46"
+                Margin="20,6,20,0"
+                Padding="5,0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="14" />
+            </Border.StrokeShape>
+            <SearchBar Text="{Binding SearchFolio}"
+                       Placeholder="Buscar comanda por folio (ej. 0012 o #0012)..."
+                       CancelButtonColor="#8B5E34"
+                       BackgroundColor="Transparent"
+                       TextColor="#3E2723"
+                       PlaceholderColor="#A1887F"
+                       VerticalOptions="Center" />
+        </Border>
+
         <!-- PESTAÑAS DE FILTRO POR FASE DE PRODUCCIÓN -->
-        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="0,10,0,10">
+        <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Margin="0,10,0,10">
             <HorizontalStackLayout Spacing="8" Padding="20,0">
                 <!-- Todas -->
                 <Button Text="Todas"
@@ -117,7 +141,7 @@
         </ScrollView>
 
         <!-- LISTA REACTIVA DE COMANDAS -->
-        <RefreshView Grid.Row="2" 
+        <RefreshView Grid.Row="3" 
                      IsRefreshing="{Binding IsRefreshing}" 
                      Command="{Binding RecargarComandasCommand}" 
                      RefreshColor="#8B5E34">
@@ -132,12 +156,12 @@
                 <CollectionView.EmptyView>
                     <VerticalStackLayout Spacing="15" HorizontalOptions="Center" VerticalOptions="Center" Margin="0,60,0,0">
                         <Label Text="🎂" FontSize="60" HorizontalOptions="Center" />
-                        <Label Text="No hay pasteles en esta fase" 
+                        <Label Text="No se encontraron comandas" 
                                FontSize="18" 
                                FontAttributes="Bold" 
                                TextColor="#5D4037" 
                                HorizontalOptions="Center" />
-                        <Label Text="Desliza hacia abajo para refrescar o selecciona otra fase." 
+                        <Label Text="Desliza hacia abajo para refrescar, limpia el folio o selecciona otra fase." 
                                FontSize="14" 
                                TextColor="#8D6E63" 
                                HorizontalOptions="Center" 
@@ -194,6 +218,9 @@
                                         <RoundRectangle CornerRadius="10" />
                                     </Border.StrokeShape>
                                     <VerticalStackLayout Spacing="4">
+                                        <Label Text="{Binding FechaCreacionTexto, StringFormat='🕒 Creado: {0}'}" 
+                                               FontSize="11" 
+                                               TextColor="#8D6E63" />
                                         <Label Text="{Binding FechaHoraTexto, StringFormat='📅 Entrega: {0}'}" 
                                                FontSize="12" 
                                                FontAttributes="Bold" 

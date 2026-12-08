@@ -5,6 +5,10 @@
              Title="Lista de Pasteles"
              BackgroundColor="#F7F4EF"> <!-- Fondo general beige claro -->
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
     <Grid RowDefinitions="Auto, *, Auto">
         
         <!-- Header: Búsqueda + Hero Personalizar + Chips de Categorías -->

@@ -5,6 +5,10 @@
              Title="Calendario de Entregas"
              BackgroundColor="#F7F4EF">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
     <ScrollView>
         <VerticalStackLayout Padding="20,20,20,40" Spacing="20">
             <Label Text="Próximas Entregas" FontSize="22" FontAttributes="Bold" TextColor="#3E2723" HorizontalOptions="Center" Margin="0,0,0,10"/>

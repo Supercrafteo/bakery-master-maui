@@ -14,5 +14,10 @@ namespace PasteleriaMaui.Views
         public RegistrarPedidoPage() : this(new RegistrarPedidoViewModel())
         {
         }
+
+        private async void OnRegresarClicked(object sender, EventArgs e)
+        {
+            await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this);
+        }
     }
 }

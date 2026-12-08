@@ -8,6 +8,10 @@
              Title="{Binding TituloPagina}"
              BackgroundColor="#F7F4EF">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
     <Grid RowDefinitions="Auto, Auto, *">
         <!-- BARRA SUPERIOR DE ACCIONES -->
         <Grid Grid.Row="0" ColumnDefinitions="*, *" Margin="20,15,20,0" ColumnSpacing="15">

@@ -1,4 +1,4 @@
-﻿using Microsoft.Maui.Controls;
+using Microsoft.Maui.Controls;
 
 namespace PasteleriaMaui.Views
 {
@@ -7,6 +7,11 @@ namespace PasteleriaMaui.Views
 		public RegistrarPastelPage()
 		{
 			InitializeComponent();
+		}
+
+		private async void OnRegresarClicked(object sender, EventArgs e)
+		{
+			await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this);
 		}
 	}
 }

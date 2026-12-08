@@ -6,6 +6,10 @@
              Title="Cumplimiento de Entregas"
              BackgroundColor="#F7F4EF">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
     <ScrollView>
         <VerticalStackLayout Padding="20,15,20,35" Spacing="20">
 

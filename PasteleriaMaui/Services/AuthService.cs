@@ -37,8 +37,11 @@ namespace PasteleriaMaui.Services
             return null;
         }
 
+        public string? LastErrorMessage { get; private set; }
+
         public async Task<Usuario?> RegisterAsync(string nombre, string email, string telefono, string password)
         {
+            LastErrorMessage = null;
             // SECURITY: No role field sent. Server always assigns 'Cliente'.
             var registerRequest = new RegisterRequest
             {
@@ -57,6 +60,14 @@ namespace PasteleriaMaui.Services
                     await SecureStorage.SetAsync("jwt_token", authResult.Token);
                     AppSession.Token = authResult.Token;
                     return authResult.Usuario;
+                }
+            }
+            else
+            {
+                var errorBody = await response.Content.ReadAsStringAsync();
+                if (!string.IsNullOrWhiteSpace(errorBody))
+                {
+                    LastErrorMessage = errorBody.Trim('"');
                 }
             }
             return null;

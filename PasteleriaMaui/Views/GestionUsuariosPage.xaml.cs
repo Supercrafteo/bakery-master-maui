@@ -22,5 +22,10 @@ namespace PasteleriaMaui.Views
             base.OnAppearing();
             await _viewModel.CargarUsuariosAsync();
         }
+
+        private async void OnRegresarClicked(object sender, EventArgs e)
+        {
+            await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this);
+        }
     }
 }

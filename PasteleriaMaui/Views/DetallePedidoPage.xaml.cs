@@ -19,4 +19,9 @@ public partial class DetallePedidoPage : ContentPage
             await Navigation.PushModalAsync(new ImagenLightboxPage(url), true);
         }
     }
+
+    private async void OnRegresarClicked(object sender, EventArgs e)
+    {
+        await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this);
+    }
 }

@@ -23,5 +23,10 @@ namespace PasteleriaMaui.Views
                 await vm.CargarCatalogosAsync();
             }
         }
+
+        private async void OnRegresarClicked(object sender, EventArgs e)
+        {
+            await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this);
+        }
     }
 }

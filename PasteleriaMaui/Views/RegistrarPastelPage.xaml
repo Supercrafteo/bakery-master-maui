@@ -6,6 +6,10 @@
              Title="Registrar Pastel"
              BackgroundColor="#F7F4EF">
 
+	<ContentPage.ToolbarItems>
+		<ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+	</ContentPage.ToolbarItems>
+
 	<ContentPage.BindingContext>
 		<viewmodels:RegistrarPastelViewModel />
 	</ContentPage.BindingContext>

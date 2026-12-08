@@ -5,6 +5,10 @@
              Title="Detalle del Pedido"
              BackgroundColor="#F7F4EF">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
     <ScrollView>
         <VerticalStackLayout Padding="20,20,20,40" Spacing="20">
             <Border Stroke="#EAE4DB" 
@@ -178,20 +182,6 @@
                     Margin="0,5,0,0">
                 <Button.Shadow>
                     <Shadow Brush="#8B5E34" Offset="0,4" Radius="10" Opacity="0.2" />
-                </Button.Shadow>
-            </Button>
-            
-            <Button Text="Volver" 
-                    Command="{Binding VolverCommand}" 
-                    BackgroundColor="#FFFFFF" 
-                    TextColor="#8B5E34" 
-                    CornerRadius="14" 
-                    HeightRequest="54" 
-                    FontSize="16" 
-                    FontAttributes="Bold"
-                    Margin="0,5,0,0">
-                <Button.Shadow>
-                    <Shadow Brush="#8B5E34" Offset="0,4" Radius="10" Opacity="0.08" />
                 </Button.Shadow>
             </Button>
             

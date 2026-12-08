@@ -4,6 +4,11 @@
              x:Class="PasteleriaMaui.Views.CarritoPage"
              Title="Mi Carrito"
              BackgroundColor="#F7F4EF">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
     <Grid RowDefinitions="*, Auto" Padding="20">
         <CollectionView x:Name="CarritoCollection" Grid.Row="0">
             <CollectionView.EmptyView>

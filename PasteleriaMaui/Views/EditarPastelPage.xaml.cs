@@ -6,4 +6,9 @@ public partial class EditarPastelPage : ContentPage
 	{
 		InitializeComponent();
 	}
+
+	private async void OnRegresarClicked(object sender, EventArgs e)
+	{
+		await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this);
+	}
 }

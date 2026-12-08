@@ -7,6 +7,10 @@
              Title="Comprobante de Orden"
              BackgroundColor="#F7F4EF">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
     <ScrollView>
         <VerticalStackLayout Padding="20,20,20,40" Spacing="20">
             <!-- Encabezado de Éxito -->

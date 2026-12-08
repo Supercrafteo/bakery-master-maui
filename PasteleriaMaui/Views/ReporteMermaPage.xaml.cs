@@ -519,4 +519,9 @@ public partial class ReporteMermaPage : ContentPage
         }
     }
     #endregion
+
+    private async void OnRegresarClicked(object sender, EventArgs e)
+    {
+        await PasteleriaMaui.Helpers.NavigationHelper.VolverAsync(this);
+    }
 }

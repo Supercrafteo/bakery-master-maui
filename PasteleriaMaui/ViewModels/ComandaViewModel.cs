@@ -61,6 +61,7 @@ namespace PasteleriaMaui.ViewModels
         public bool TieneNotas => !string.IsNullOrWhiteSpace(Notas);
 
         public string FechaHoraTexto => $"{_pedido.FechaEntrega:dd/MM/yyyy} - {(!string.IsNullOrEmpty(_pedido.HoraEntrega) ? _pedido.HoraEntrega : _pedido.FechaEntrega.ToString("HH:mm"))}";
+        public string FechaCreacionTexto => _pedido.Fecha.ToString("dd/MM/yyyy HH:mm");
 
         public string ModalidadTexto => _pedido.ModalidadEntrega == "Domicilio"
             ? $"🚚 A Domicilio: {(!string.IsNullOrWhiteSpace(_pedido.Direccion) ? _pedido.Direccion : "Sin dirección indicada")}"
@@ -179,6 +180,23 @@ namespace PasteleriaMaui.ViewModels
                     _faseFiltro = value;
                     OnPropertyChanged();
                     ActualizarEstilosTabs();
+                    AplicarFiltro();
+                }
+            }
+        }
+
+        // Buscador por Folio
+        private string _searchFolio = string.Empty;
+        public string SearchFolio
+        {
+            get => _searchFolio;
+            set
+            {
+                var limpio = value ?? string.Empty;
+                if (_searchFolio != limpio)
+                {
+                    _searchFolio = limpio;
+                    OnPropertyChanged();
                     AplicarFiltro();
                 }
             }
@@ -323,7 +341,8 @@ namespace PasteleriaMaui.ViewModels
             {
                 var pedidos = await _transaccionesService.GetPedidosAsync();
                 _todasLasComandas = pedidos
-                    .OrderBy(p => p.FechaEntrega)
+                    .OrderByDescending(p => p.Fecha)
+                    .ThenByDescending(p => p.Id)
                     .Select(p => new ComandaItemViewModel(p))
                     .ToList();
 
@@ -383,6 +402,23 @@ namespace PasteleriaMaui.ViewModels
                     // Por defecto, muestra todos los pedidos activos en cocina
                     query = query.Where(c => c.Estatus != "Entregado" && c.Estatus != "Cancelado");
                     break;
+            }
+
+            if (!string.IsNullOrWhiteSpace(SearchFolio))
+            {
+                var termino = SearchFolio.Trim();
+                var terminoNumerico = termino
+                    .Replace("Folio", "", StringComparison.OrdinalIgnoreCase)
+                    .Replace("#", "")
+                    .Replace("DV-", "", StringComparison.OrdinalIgnoreCase)
+                    .Replace("PED-", "", StringComparison.OrdinalIgnoreCase)
+                    .Trim();
+
+                query = query.Where(c =>
+                    c.FolioTexto.Contains(termino, StringComparison.OrdinalIgnoreCase) ||
+                    (!string.IsNullOrEmpty(terminoNumerico) &&
+                        (c.Id.ToString().Contains(terminoNumerico, StringComparison.OrdinalIgnoreCase) ||
+                         c.Id.ToString("D4").Contains(terminoNumerico, StringComparison.OrdinalIgnoreCase))));
             }
 
             foreach (var item in query)

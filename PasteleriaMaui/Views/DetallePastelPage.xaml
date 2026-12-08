@@ -6,6 +6,10 @@
              Title="Detalle del Pastel"
              BackgroundColor="#F7F4EF">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
 	<ScrollView>
 		<VerticalStackLayout Padding="24,24,24,40" Spacing="20" MaximumWidthRequest="880" HorizontalOptions="Center">
 
@@ -91,8 +95,24 @@
                     <Label Text="Ingredientes destacados:" FontSize="15" FontAttributes="Bold" TextColor="#5D4037" />
                     <Label Text="{Binding PastelSeleccionado.Ingredientes, TargetNullValue='Harina de trigo, huevo, mantequilla, azúcar.'}" FontSize="14" TextColor="#3E2723" />
 
-                    <Label Text="Advertencia de alérgenos:" FontSize="15" FontAttributes="Bold" TextColor="#D32F2F" />
-                    <Label Text="{Binding PastelSeleccionado.Alergenos, TargetNullValue='Puede contener gluten, lácteos, huevo y trazas de nuez.'}" FontSize="14" TextColor="#D32F2F" />
+                    <Border BackgroundColor="#FFF5F5"
+                            Stroke="#FFCDD2"
+                            StrokeThickness="1.5"
+                            Padding="16,14">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="⚠️ Advertencia de alérgenos:"
+                                   FontSize="20"
+                                   FontAttributes="Bold"
+                                   TextColor="#C62828" />
+                            <Label Text="{Binding PastelSeleccionado.Alergenos, TargetNullValue='Puede contener gluten, lácteos, huevo y trazas de nuez.'}"
+                                   FontSize="19"
+                                   FontAttributes="Bold"
+                                   TextColor="#D32F2F" />
+                        </VerticalStackLayout>
+                    </Border>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding IsCliente}">
                         <Button Grid.Column="0"

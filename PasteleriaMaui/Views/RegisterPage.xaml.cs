@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using PasteleriaMaui.Models;
 using PasteleriaMaui.Services;
 
@@ -13,6 +14,90 @@ namespace PasteleriaMaui.Views
             _authService = new AuthService();
         }
 
+        private static List<string> ObtenerRequisitosFaltantes(string? password)
+        {
+            var faltantes = new List<string>();
+            var valor = password ?? string.Empty;
+
+            if (valor.Length < 8)
+                faltantes.Add("mínimo 8 caracteres");
+            if (!valor.Any(char.IsUpper))
+                faltantes.Add("al menos una letra mayúscula (A-Z)");
+            if (!valor.Any(char.IsLower))
+                faltantes.Add("al menos una letra minúscula (a-z)");
+            if (!valor.Any(char.IsDigit))
+                faltantes.Add("al menos un número (0-9)");
+            if (!valor.Any(c => !char.IsLetterOrDigit(c)))
+                faltantes.Add("al menos un carácter especial (ej. @, $, !, %, *, ?, #, .)");
+
+            return faltantes;
+        }
+
+        private void OnPasswordTextChanged(object sender, TextChangedEventArgs e)
+        {
+            var password = e.NewTextValue ?? string.Empty;
+            bool tieneTexto = password.Length > 0;
+
+            bool okLongitud = password.Length >= 8;
+            bool okMayuscula = password.Any(char.IsUpper);
+            bool okMinuscula = password.Any(char.IsLower);
+            bool okNumero = password.Any(char.IsDigit);
+            bool okEspecial = password.Any(c => !char.IsLetterOrDigit(c));
+
+            ActualizarEstadoRequisito(LblReqLongitud, okLongitud, tieneTexto, "Mínimo 8 caracteres");
+            ActualizarEstadoRequisito(LblReqMayuscula, okMayuscula, tieneTexto, "Al menos una letra mayúscula (A-Z)");
+            ActualizarEstadoRequisito(LblReqMinuscula, okMinuscula, tieneTexto, "Al menos una letra minúscula (a-z)");
+            ActualizarEstadoRequisito(LblReqNumero, okNumero, tieneTexto, "Al menos un número (0-9)");
+            ActualizarEstadoRequisito(LblReqEspecial, okEspecial, tieneTexto, "Al menos un carácter especial (@, $, !, %, *, ?, #, .)");
+
+            var faltantesResumen = new List<string>();
+            if (!okLongitud) faltantesResumen.Add("mínimo 8 caracteres");
+            if (!okMayuscula || !okMinuscula) faltantesResumen.Add("letras (mayúsculas y minúsculas)");
+            if (!okNumero) faltantesResumen.Add("números");
+            if (!okEspecial) faltantesResumen.Add("caracteres especiales");
+
+            if (!tieneTexto)
+            {
+                LblResumenPassword.Text = "Requisitos de seguridad de tu contraseña:";
+                LblResumenPassword.TextColor = Color.FromArgb("#5D4037");
+                PasswordChecklistBorder.Stroke = Color.FromArgb("#EAE4DB");
+                PasswordChecklistBorder.BackgroundColor = Color.FromArgb("#FAF8F5");
+            }
+            else if (faltantesResumen.Count == 0)
+            {
+                LblResumenPassword.Text = "✓ Contraseña válida y segura";
+                LblResumenPassword.TextColor = Color.FromArgb("#2E7D32");
+                PasswordChecklistBorder.Stroke = Color.FromArgb("#A5D6A7");
+                PasswordChecklistBorder.BackgroundColor = Color.FromArgb("#F1F8E9");
+            }
+            else
+            {
+                LblResumenPassword.Text = "Falta: " + string.Join(", ", faltantesResumen);
+                LblResumenPassword.TextColor = Color.FromArgb("#C62828");
+                PasswordChecklistBorder.Stroke = Color.FromArgb("#FFCDD2");
+                PasswordChecklistBorder.BackgroundColor = Color.FromArgb("#FFF5F5");
+            }
+        }
+
+        private static void ActualizarEstadoRequisito(Label label, bool cumplido, bool tieneTexto, string descripcion)
+        {
+            if (cumplido)
+            {
+                label.Text = $"✓ {descripcion}";
+                label.TextColor = Color.FromArgb("#2E7D32");
+            }
+            else if (tieneTexto)
+            {
+                label.Text = $"✗ Falta: {descripcion}";
+                label.TextColor = Color.FromArgb("#C62828");
+            }
+            else
+            {
+                label.Text = $"○ {descripcion}";
+                label.TextColor = Color.FromArgb("#8D6E63");
+            }
+        }
+
         private async void OnRegisterClicked(object sender, EventArgs e)
         {
             var nombre = NombreEntry.Text;
@@ -26,17 +111,20 @@ namespace PasteleriaMaui.Views
                 return;
             }
 
-            var emailRegex = new System.Text.RegularExpressions.Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
-            var passRegex = new System.Text.RegularExpressions.Regex(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$");
-            
+            var emailRegex = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
             if (!emailRegex.IsMatch(email))
             {
                 await DisplayAlert("Error", "Formato de correo inválido", "OK");
                 return;
             }
-            if (!passRegex.IsMatch(password))
+
+            var faltantes = ObtenerRequisitosFaltantes(password);
+            if (faltantes.Count > 0)
             {
-                await DisplayAlert("Error", "La contraseña debe tener mínimo 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial", "OK");
+                await DisplayAlert(
+                    "Contraseña incompleta",
+                    "A tu contraseña le falta:\n• " + string.Join("\n• ", faltantes),
+                    "OK");
                 return;
             }
 
@@ -48,7 +136,10 @@ namespace PasteleriaMaui.Views
             }
             else
             {
-                await DisplayAlert("Error", "No se pudo registrar (quizás el correo ya existe)", "OK");
+                var detalle = !string.IsNullOrWhiteSpace(_authService.LastErrorMessage)
+                    ? _authService.LastErrorMessage
+                    : "No se pudo registrar (quizás el correo ya existe)";
+                await DisplayAlert("Error", detalle, "OK");
             }
         }
 

@@ -6,6 +6,10 @@
              Title="Gestión de Usuarios"
              BackgroundColor="#F7F4EF">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="← Regresar" Order="Primary" Priority="0" Clicked="OnRegresarClicked" />
+    </ContentPage.ToolbarItems>
+
     <Grid RowDefinitions="Auto, *">
         <!-- Header -->
         <VerticalStackLayout Grid.Row="0" Padding="20,20,20,10" Spacing="6">
